@@ -71,6 +71,6 @@ android {
         jvmTarget = "1.8"
     }
 }
-w
+
 dependencies {
 }
