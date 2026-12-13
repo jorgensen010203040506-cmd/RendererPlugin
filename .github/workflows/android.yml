@@ -42,6 +42,41 @@ jobs:
           open(p, 'w', encoding='utf-8', errors='surrogateescape').write(s.replace(old, new))
           print('Patch invariant gl_Position aplicado')
           PY
+          # Patch Mobilefast: glDepthFunc(GL_EQUAL) vira GL_LEQUAL com pequeno vies de profundidade.
+          # O Fisk's Superheroes desenha o brilho da armadura com GL_EQUAL, que falha por imprecisao.
+          python3 - <<'PY'
+          p = 'src/gl/depth.c'
+          s = open(p, encoding='utf-8', errors='surrogateescape').read()
+          old_head = 'void gl4es_glDepthFunc(GLenum func) {'
+          new_head = ('static int mf_eq_active = 0;\n'
+                      'static GLfloat mf_near = 0.0f, mf_far = 1.0f;\n\n') + old_head
+          old_body = ('    noerrorShim();\n'
+                      '    if (glstate->depth.func == func)\n'
+                      '        return;\n'
+                      '    FLUSH_BEGINEND;\n'
+                      '    glstate->depth.func = func;')
+          new_body = ('    noerrorShim();\n'
+                      '    if (func == GL_EQUAL) {\n'
+                      '        if (!mf_eq_active) {\n'
+                      '            mf_eq_active = 1;\n'
+                      '            mf_near = glstate->depth.near;\n'
+                      '            mf_far = glstate->depth.far;\n'
+                      '            gl4es_glDepthRangef(mf_near, mf_far - (mf_far - mf_near) * 0.00002f);\n'
+                      '        }\n'
+                      '        func = GL_LEQUAL;\n'
+                      '    } else if (mf_eq_active) {\n'
+                      '        mf_eq_active = 0;\n'
+                      '        gl4es_glDepthRangef(mf_near, mf_far);\n'
+                      '    }\n'
+                      '    if (glstate->depth.func == func)\n'
+                      '        return;\n'
+                      '    FLUSH_BEGINEND;\n'
+                      '    glstate->depth.func = func;')
+          assert s.count(old_head) == 1 and s.count(old_body) == 1, 'trecho do depth.c nao encontrado'
+          s = s.replace(old_head, new_head).replace(old_body, new_body)
+          open(p, 'w', encoding='utf-8', errors='surrogateescape').write(s)
+          print('Patch GL_EQUAL aplicado')
+          PY
           NDK="${ANDROID_NDK_LATEST_HOME:-$ANDROID_NDK_HOME}"
           echo "Usando NDK em: $NDK"
           cmake -B build \
