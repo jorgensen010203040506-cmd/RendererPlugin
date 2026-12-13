@@ -46,7 +46,7 @@ jobs:
             -DCMAKE_C_FLAGS="-include android/log.h -Wno-error=implicit-function-declaration -Wno-error=int-conversion -Wno-error=incompatible-function-pointer-types" \
             -DCMAKE_SHARED_LINKER_FLAGS="-llog"
           cmake --build build --target GL -j"$(nproc)"
-          LIB=$(find . -name 'libGL.so' | head -n 1)
+          LIB=$(find . -name 'libGL.so*' -type f | head -n 1)
           echo "Biblioteca gerada: $LIB"
           test -n "$LIB"
           cp "$LIB" ../app/src/main/jniLibs/arm64-v8a/libgl4es_114.so
