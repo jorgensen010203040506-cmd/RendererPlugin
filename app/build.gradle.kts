@@ -54,8 +54,9 @@ android {
                 put("POJAV_RENDERER", "opengles2")
                 put("LIBGL_ES", "2")
                 put("LIBGL_NOERROR", "1")
-                put("LIBGL_AVOID16BITS", "1")
-                put("LIBGL_MIPMAP", "3")
+                put("LIBGL_USEVBO", "0")
+                put("LIBGL_NOVAOCACHE", "1")
+                put("LIBGL_LOGSHADERERROR", "1")
             }.run {
                 var env = ""
                 forEach { (key, value) ->
