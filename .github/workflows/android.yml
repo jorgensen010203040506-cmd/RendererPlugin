@@ -43,7 +43,8 @@ jobs:
             -DNOX11=ON \
             -DNOEGL=OFF \
             -DSTATICLIB=OFF \
-            -DCMAKE_C_FLAGS="-Wno-error=implicit-function-declaration -Wno-error=int-conversion -Wno-error=incompatible-function-pointer-types"
+            -DCMAKE_C_FLAGS="-include android/log.h -Wno-error=implicit-function-declaration -Wno-error=int-conversion -Wno-error=incompatible-function-pointer-types" \
+            -DCMAKE_SHARED_LINKER_FLAGS="-llog"
           cmake --build build --target GL -j"$(nproc)"
           LIB=$(find . -name 'libGL.so' | head -n 1)
           echo "Biblioteca gerada: $LIB"
@@ -62,4 +63,3 @@ jobs:
         with:
           name: MobilefastPlugin
           path: app/build/outputs/apk/release/*
-          
