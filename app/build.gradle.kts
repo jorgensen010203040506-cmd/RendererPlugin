@@ -24,36 +24,36 @@ android {
         targetSdk = 34
         versionCode = 1
         versionName = "1.0"
+
+        // Só arm64 (celulares modernos)
+        ndk {
+            abiFilters += "arm64-v8a"
+        }
     }
 
     buildTypes {
         release {
             isMinifyEnabled = false
+            // Sem isso o APK sai "unsigned" e o Android não deixa instalar
+            signingConfig = signingConfigs.getByName("release")
         }
         configureEach {
-            //应用名
-            //app name
-            resValue("string","app_name","XXX Renderer")
-            //包名后缀
-            //package name Suffix
-            applicationIdSuffix = ".xxx"
+            // Nome do app instalado
+            resValue("string", "app_name", "Mobilefast Plugin")
+            // Sufixo do pacote (precisa ser único)
+            applicationIdSuffix = ".mobilefast"
 
-            //渲染器在启动器内显示的名称
-            //The name displayed by the renderer in the launcher
-            manifestPlaceholders["des"] = ""
-            //渲染器的具体定义 格式为 名称:渲染器库名:EGL库名 例如 Some Renderer:libSome_renderer.so:libSome_renderer.so
-            //The specific definition format of a renderer is ${name}:${renderer library name}:${EGL library name}, for example: Some Renderer:libSome_renderer.so:libSome_renderer.so
-            manifestPlaceholders["renderer"] = ""
+            // Descrição que aparece no launcher
+            manifestPlaceholders["des"] = "Renderizador otimizado para Minecraft 1.7.10"
+            // Formato: Nome:biblioteca do renderizador:biblioteca EGL
+            manifestPlaceholders["renderer"] = "Mobilefast:libgl4es_114.so:libEGL.so"
 
-            //特殊Env
-            //Special Env
-            //DLOPEN=libxxx.so 用于加载额外库文件
-            //DLOPEN=libxxx.so used to load external library
-            //如果有多个库,可以使用","隔开,例如  DLOPEN=libxxx.so,libyyy.so
-            //If there are multiple libraries, you can use "," to separate them, for example  DLOPEN=libxxx.so,libyyy.so
-            manifestPlaceholders["pojavEnv"] = mutableMapOf<String,String>().apply {
-                //put("POJAV_RENDERER", "renderer_id")
-                //put("ENV_KEY", "env_value")
+            // Variáveis de ambiente (chave=valor, separadas por ":")
+            // Para testar GLES 3 depois, troque para opengles3 / LIBGL_ES=3
+            manifestPlaceholders["pojavEnv"] = mutableMapOf<String, String>().apply {
+                put("POJAV_RENDERER", "opengles2")
+                put("LIBGL_ES", "2")
+                put("LIBGL_NOERROR", "1")
             }.run {
                 var env = ""
                 forEach { (key, value) ->
@@ -61,20 +61,6 @@ android {
                 }
                 env.dropLast(1)
             }
-
-            //FCL可以额外使用Boat启动方式，但ZalithLauncher只能使用Pojav这一种启动方式，所以移除了boatEnv环境变量的配置项，因此，这个渲染器插件就不能为FCL提供支持！
-            //FCL can additionally use the Boat launch method, but ZalithLauncher can only use the Pojav launch method.
-            //As a result, the boatEnv environment variable configuration option was removed. Therefore, this renderer plugin cannot provide support for FCL!
-
-            //manifestPlaceholders["boatEnv"] = mutableMapOf<String,String>().apply {
-
-            //}.run {
-            //    var env = ""
-            //    forEach { (key, value) ->
-            //        env += "$key=$value:"
-            //    }
-            //    env.dropLast(1)
-            //}
         }
     }
     compileOptions {
@@ -85,6 +71,6 @@ android {
         jvmTarget = "1.8"
     }
 }
-
+w
 dependencies {
 }
