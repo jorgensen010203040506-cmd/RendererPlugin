@@ -55,6 +55,7 @@ android {
                 put("LIBGL_ES", "2")
                 put("LIBGL_NOERROR", "1")
                 put("LIBGL_AVOID16BITS", "1")
+                put("LIBGL_MIPMAP", "3")
             }.run {
                 var env = ""
                 forEach { (key, value) ->
